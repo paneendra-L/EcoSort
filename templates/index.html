@@ -1,0 +1,709 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EcoSort AI | Intelligent Waste Analysis</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="background-glow glow-one"></div>
+    <div class="background-glow glow-two"></div>
+
+    <header class="navbar">
+
+        <a href="/" class="brand">
+            <span class="brand-icon">♻</span>
+            <span>EcoSort<span class="brand-highlight">AI</span></span>
+        </a>
+
+        <div class="nav-right">
+            <span class="status-dot"></span>
+            AI SYSTEM ONLINE
+        </div>
+
+    </header>
+
+    <main>
+
+        <!-- HERO SECTION -->
+
+        <section class="hero">
+
+            <div class="eyebrow">
+                <span>✦</span> SMARTER WASTE. BETTER FUTURE.
+            </div>
+
+            <h1>
+                Waste less.<br>
+                <span>Live greener.</span>
+            </h1>
+
+            <p class="hero-description">
+                Turn waste confusion into smart decisions.
+                Upload a packaging image and let AI identify
+                multiple items, their materials and safe disposal methods.
+            </p>
+
+            <div class="hero-stats">
+
+                <div>
+                    <strong>AI</strong>
+                    <span>Powered analysis</span>
+                </div>
+
+                <div class="stat-divider"></div>
+
+                <div>
+                    <strong>ALL</strong>
+                    <span>Visible waste items</span>
+                </div>
+
+                <div class="stat-divider"></div>
+
+                <div>
+                    <strong>01</strong>
+                    <span>Simple upload</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- UPLOAD SECTION -->
+
+        <section class="workspace">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="section-label">YOUR WORKSPACE</span>
+                    <h2>Analyze your waste</h2>
+                </div>
+
+                <span class="step-indicator">STEP 01 / 02</span>
+
+            </div>
+
+
+            <div class="upload-card">
+
+                <div class="upload-top">
+
+                    <div class="upload-icon">↑</div>
+
+                    <div>
+                        <h3>Upload packaging image</h3>
+                        <p>Choose a clear image containing one or more waste items.</p>
+                    </div>
+
+                </div>
+
+
+                <!-- LANGUAGE SELECTION -->
+
+                <div class="language-selection">
+
+                    <label for="languageSelect">
+                        Select result language
+                    </label>
+
+                    <select id="languageSelect">
+                        <option value="English">English</option>
+                        <option value="Telugu">తెలుగు (Telugu)</option>
+                        <option value="Hindi">हिन्दी (Hindi)</option>
+                    </select>
+
+                </div>
+
+
+                <!-- IMAGE UPLOAD -->
+
+                <div class="drop-zone" id="dropZone">
+
+                    <div class="upload-symbol">⇧</div>
+
+                    <h3>Drop your image here</h3>
+
+                    <p>or browse files from your device</p>
+
+                    <label for="imageInput" class="browse-button">
+                        Browse image
+                    </label>
+
+                    <input
+                        type="file"
+                        id="imageInput"
+                        accept="image/jpeg,image/png,image/webp"
+                    >
+
+                    <span class="file-support">
+                        JPG · PNG · WEBP &nbsp; | &nbsp; MAX 5 MB
+                    </span>
+
+                </div>
+
+
+                <!-- IMAGE PREVIEW -->
+
+                <div class="preview-area">
+
+                    <img id="preview" alt="Selected packaging preview">
+
+                    <p id="fileName"></p>
+
+                </div>
+
+
+                <button id="identifyButton" type="button">
+
+                    <span>Analyze with AI</span>
+
+                    <span class="button-arrow">→</span>
+
+                </button>
+
+
+                <p id="errorMessage" role="status"></p>
+
+            </div>
+
+        </section>
+
+
+        <!-- MULTIPLE ITEM RESULTS -->
+
+        <section id="resultBox"
+                 class="results-section"
+                 style="display:none;">
+
+            <div class="result-heading">
+
+                <div>
+                    <span class="section-label">
+                        AI ANALYSIS COMPLETE
+                    </span>
+
+                    <h2>Your waste report</h2>
+
+                    <p id="totalItems">0 items detected</p>
+                </div>
+
+                <span class="result-status">
+                    ✓ ANALYZED
+                </span>
+
+            </div>
+
+
+            <!-- DYNAMIC ITEM CARDS -->
+
+            <div id="itemsContainer" class="guidance-grid">
+
+            </div>
+
+
+            <p class="result-note">
+                AI predictions are suggestions. Check local recycling
+                rules and packaging labels before disposal.
+                Only visible materials can be identified reliably.
+            </p>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer>
+
+            <span>♻ EcoSort AI</span>
+
+            <span>BUILDING A CLEANER TOMORROW</span>
+
+        </footer>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        const imageInput = document.getElementById("imageInput");
+
+        const preview = document.getElementById("preview");
+
+        const fileName = document.getElementById("fileName");
+
+        const identifyButton =
+            document.getElementById("identifyButton");
+
+        const errorMessage =
+            document.getElementById("errorMessage");
+
+        const resultBox =
+            document.getElementById("resultBox");
+
+        const dropZone =
+            document.getElementById("dropZone");
+
+        const itemsContainer =
+            document.getElementById("itemsContainer");
+
+        const totalItems =
+            document.getElementById("totalItems");
+
+        const languageSelect =
+            document.getElementById("languageSelect");
+
+
+        let selectedFile = null;
+
+
+        // SELECT IMAGE
+
+        function selectImage(file) {
+
+            errorMessage.textContent = "";
+
+            resultBox.style.display = "none";
+
+            if (!file) return;
+
+            const allowedTypes = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
+
+            if (!allowedTypes.includes(file.type)) {
+
+                errorMessage.textContent =
+                    "Please select a JPG, PNG or WEBP image.";
+
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+
+                errorMessage.textContent =
+                    "Image size must be less than 5 MB.";
+
+                return;
+            }
+
+            selectedFile = file;
+
+            preview.src = URL.createObjectURL(file);
+
+            preview.style.display = "block";
+
+            fileName.textContent = file.name;
+
+        }
+
+
+        // FILE INPUT
+
+        imageInput.addEventListener("change", function () {
+
+            selectImage(this.files[0]);
+
+        });
+
+
+        // DRAG AND DROP
+
+        ["dragenter", "dragover"].forEach(eventName => {
+
+            dropZone.addEventListener(eventName, event => {
+
+                event.preventDefault();
+
+                dropZone.classList.add("drag-active");
+
+            });
+
+        });
+
+
+        ["dragleave", "drop"].forEach(eventName => {
+
+            dropZone.addEventListener(eventName, event => {
+
+                event.preventDefault();
+
+                dropZone.classList.remove("drag-active");
+
+            });
+
+        });
+
+
+        dropZone.addEventListener("drop", event => {
+
+            const file = event.dataTransfer.files[0];
+
+            selectImage(file);
+
+        });
+
+
+        // CREATE SAFE HTML ELEMENTS
+
+        function createTextElement(tag, className, text) {
+
+            const element = document.createElement(tag);
+
+            if (className) {
+                element.className = className;
+            }
+
+            element.textContent = text || "";
+
+            return element;
+
+        }
+
+
+        // DISPLAY MATERIALS
+
+        function createMaterialList(materials) {
+
+            const container = document.createElement("div");
+
+            container.className = "material-list";
+
+            if (!Array.isArray(materials) || materials.length === 0) {
+
+                container.appendChild(
+                    createTextElement(
+                        "p",
+                        "",
+                        "Material could not be identified."
+                    )
+                );
+
+                return container;
+
+            }
+
+            materials.forEach(material => {
+
+                const card = document.createElement("div");
+
+                card.className = "material-item";
+
+                const name = createTextElement(
+                    "strong",
+                    "material-name",
+                    String(material.material || "Unknown")
+                );
+
+                const component = createTextElement(
+                    "p",
+                    "material-component",
+                    String(material.component || "Unknown component")
+                );
+
+                let confidence = Number(material.confidence);
+
+                if (!Number.isFinite(confidence)) {
+                    confidence = 0;
+                }
+
+                confidence = Math.max(
+                    0,
+                    Math.min(100, confidence)
+                );
+
+                const score = createTextElement(
+                    "span",
+                    "material-confidence",
+                    confidence + "% confidence"
+                );
+
+                card.appendChild(name);
+
+                card.appendChild(component);
+
+                card.appendChild(score);
+
+                container.appendChild(card);
+
+            });
+
+            return container;
+
+        }
+
+
+        // DISPLAY PRECAUTIONS
+
+        function createPrecautions(precautions) {
+
+            const container = document.createElement("div");
+
+            container.className = "item-precautions";
+
+            if (!Array.isArray(precautions)) {
+                precautions = [String(precautions || "No specific precautions provided.")];
+            }
+
+            const heading = createTextElement(
+                "h4",
+                "",
+                "⚠ Safety precautions"
+            );
+
+            container.appendChild(heading);
+
+            const list = document.createElement("ul");
+
+            precautions.forEach(precaution => {
+
+                const li = createTextElement(
+                    "li",
+                    "",
+                    String(precaution)
+                );
+
+                list.appendChild(li);
+
+            });
+
+            container.appendChild(list);
+
+            return container;
+
+        }
+
+
+        // DISPLAY ONE ITEM CARD
+
+        function createItemCard(item, index) {
+
+            const card = document.createElement("article");
+
+            card.className = "guidance-card item-card";
+
+            const number = createTextElement(
+                "span",
+                "guidance-number",
+                String(index + 1).padStart(2, "0")
+            );
+
+            const icon = createTextElement(
+                "div",
+                "guidance-icon",
+                "♻"
+            );
+
+            const title = createTextElement(
+                "h3",
+                "item-title",
+                String(item.item_name || "Unknown item")
+            );
+
+            const materialHeading = createTextElement(
+                "h4",
+                "item-section-title",
+                "Material information"
+            );
+
+            const materials = createMaterialList(item.materials);
+
+            const precautions = createPrecautions(item.precautions);
+
+            const preparationHeading = createTextElement(
+                "h4",
+                "item-section-title",
+                "Preparation"
+            );
+
+            const preparation = createTextElement(
+                "p",
+                "item-description",
+                String(item.preparation || "Check the product label.")
+            );
+
+            const disposalHeading = createTextElement(
+                "h4",
+                "item-section-title",
+                "Disposal method"
+            );
+
+            const disposal = createTextElement(
+                "p",
+                "item-description",
+                String(item.disposal || "Follow local disposal guidelines.")
+            );
+
+
+            card.appendChild(number);
+
+            card.appendChild(icon);
+
+            card.appendChild(title);
+
+            card.appendChild(materialHeading);
+
+            card.appendChild(materials);
+
+            card.appendChild(precautions);
+
+            card.appendChild(preparationHeading);
+
+            card.appendChild(preparation);
+
+            card.appendChild(disposalHeading);
+
+            card.appendChild(disposal);
+
+
+            return card;
+
+        }
+
+
+        // DISPLAY ALL DETECTED ITEMS
+
+        function displayResults(items) {
+
+            itemsContainer.innerHTML = "";
+
+            if (!Array.isArray(items) || items.length === 0) {
+
+                totalItems.textContent = "No items detected";
+
+                itemsContainer.appendChild(
+                    createTextElement(
+                        "p",
+                        "no-results",
+                        "No visible packaging items were identified. Try uploading a clearer image."
+                    )
+                );
+
+                return;
+
+            }
+
+            totalItems.textContent =
+                items.length + (
+                    items.length === 1
+                    ? " item detected"
+                    : " items detected"
+                );
+
+            items.forEach((item, index) => {
+
+                const itemCard = createItemCard(item, index);
+
+                itemsContainer.appendChild(itemCard);
+
+            });
+
+        }
+
+
+        // ANALYZE IMAGE
+
+        identifyButton.addEventListener("click", async function () {
+
+            if (!selectedFile) {
+
+                errorMessage.textContent =
+                    "Please upload an image first.";
+
+                return;
+
+            }
+
+            const formData = new FormData();
+
+            formData.append("image", selectedFile);
+
+            formData.append(
+                "language",
+                languageSelect.value
+            );
+
+
+            identifyButton.disabled = true;
+
+            identifyButton.innerHTML =
+                "<span>Analyzing all items...</span>";
+
+            errorMessage.textContent = "";
+
+            resultBox.style.display = "none";
+
+
+            try {
+
+                const response = await fetch("/analyze", {
+
+                    method: "POST",
+
+                    body: formData
+
+                });
+
+
+                const result = await response.json();
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        result.error || "Image analysis failed."
+                    );
+
+                }
+
+
+                // Display all detected packages
+
+                displayResults(result.items);
+
+
+                resultBox.style.display = "block";
+
+
+                resultBox.scrollIntoView({
+
+                    behavior: "smooth",
+
+                    block: "start"
+
+                });
+
+
+            } catch (error) {
+
+                errorMessage.textContent = error.message;
+
+            } finally {
+
+                identifyButton.disabled = false;
+
+                identifyButton.innerHTML =
+                    "<span>Analyze with AI</span><span class='button-arrow'>→</span>";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>
